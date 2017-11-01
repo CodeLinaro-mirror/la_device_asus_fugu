@@ -30,6 +30,9 @@ TARGET_BOARD_PLATFORM := moorefield
 TARGET_BOOTLOADER_BOARD_NAME := fugu
 TARGET_USERIMAGES_USE_EXT4 := true
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1073741824
+BOARD_SYSTEMIMAGE_JOURNAL_SIZE := 0
+# as of 3562118, inode usage was 2149, use 4096 to be safe
+BOARD_SYSTEMIMAGE_EXTFS_INODE_COUNT := 4096
 BOARD_FLASH_BLOCK_SIZE := 2048
 
 BOARD_CACHEIMAGE_PARTITION_SIZE := 260014080
@@ -45,9 +48,7 @@ BOARD_KERNEL_CMDLINE += earlyprintk=nologger loglevel=8
 BOARD_KERNEL_CMDLINE += androidboot.hardware=fugu androidboot.serialno=01234567890123456789
 BOARD_KERNEL_CMDLINE += snd_pcm.maximum_substreams=8
 BOARD_KERNEL_CMDLINE += intel_soc_pmu.enable_s3=0
-
-# Custom dumpstate library to add board specific stuff to bugreport
-BOARD_HAL_STATIC_LIBRARIES := libdumpstate.fugu
+BOARD_KERNEL_CMDLINE += loop.max_part=7
 
 # Binder API version
 TARGET_USES_64_BIT_BINDER := true
@@ -79,6 +80,12 @@ INTEL_HWC_MOOREFIELD_HDMI := true
 HWUI_IMG_FBO_CACHE_OPTIM := true
 TARGET_SUPPORT_HDMI_PRIMARY := true
 BOARD_USES_LIBDRM := true
+
+TARGET_USES_HWC2 := true
+SF_START_GRAPHICS_ALLOCATOR_SERVICE := true
+VSYNC_EVENT_PHASE_OFFSET_NS := 2000000
+SF_VSYNC_EVENT_PHASE_OFFSET_NS := 6000000
+
 
 # Audio
 BOARD_USES_ALSA_AUDIO := true
@@ -128,8 +135,6 @@ TARGET_BOOTLOADER_IS_2ND := true
 
 BOARD_SEPOLICY_DIRS += device/asus/fugu/sepolicy
 
-USE_CLANG_PLATFORM_BUILD := true
-
 # Use the non-open-source parts, if they're present
 -include vendor/asus/fugu/BoardConfigVendor.mk
 
@@ -139,3 +144,9 @@ USE_CLANG_PLATFORM_BUILD := true
 # Don't dex preopt prebuilt apps that will be updated from Play Store
 DONT_DEXPREOPT_PREBUILTS := true
 
+# Don't uncompress dex files in priv apps APKs to save on space.
+DONT_UNCOMPRESS_PRIV_APPS_DEXS := true
+
+# Vendor Interface Manifest
+DEVICE_MANIFEST_FILE := device/asus/fugu/manifest.xml
+DEVICE_MATRIX_FILE := device/asus/fugu/compatibility_matrix.xml
